@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="amethyst">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskBuddy Pro — Level Up Your Productivity</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ===================== AUTH ===================== -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-bg">
+      <div class="auth-orb auth-orb-1"></div>
+      <div class="auth-orb auth-orb-2"></div>
+      <div class="auth-orb auth-orb-3"></div>
+
+      <svg class="auth-graph auth-graph-back" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="graphGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.1)" />
+            <stop offset="50%" stop-color="rgba(139,92,246,0.35)" />
+            <stop offset="100%" stop-color="rgba(255,255,255,0.1)" />
+          </linearGradient>
+        </defs>
+        <path d="M0 630 C120 620, 180 460, 290 470 S490 730, 610 680 S760 290, 900 360 S1140 820, 1440 530"></path>
+        <path d="M0 520 C150 560, 220 280, 370 340 S590 700, 760 530 S960 210, 1110 290 S1280 610, 1440 420"></path>
+        <path d="M0 730 C140 750, 230 570, 390 610 S610 840, 810 670 S1010 410, 1160 440 S1310 730, 1440 650"></path>
+      </svg>
+
+      <svg class="auth-graph auth-graph-front" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 600 C120 580, 230 380, 370 420 S600 760, 780 580 S990 160, 1170 250 S1320 640, 1440 470"></path>
+        <path d="M0 690 C170 640, 220 480, 380 520 S640 780, 820 650 S1030 320, 1180 360 S1320 710, 1440 590"></path>
+      </svg>
+    </div>
+
+    <!-- Login -->
+    <div id="login-panel" class="auth-panel active">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <div class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+          <span>TaskBuddy <strong>Pro</strong></span>
+        </div>
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-sub">Level up your productivity with a premium task OS</p>
+
+        <div class="form-group floating">
+          <input type="email" id="login-email" placeholder=" " autocomplete="email" />
+          <label>Email address</label>
+          <i class="fa-regular fa-envelope form-icon"></i>
+        </div>
+
+        <div class="form-group floating">
+          <input type="password" id="login-password" placeholder=" " autocomplete="current-password" />
+          <label>Password</label>
+          <i class="fa-solid fa-lock form-icon"></i>
+          <button type="button" class="pwd-toggle" onclick="togglePwd('login-password',this)">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+
+        <div class="auth-row">
+          <label class="check-label">
+            <input type="checkbox" id="remember-me" />
+            <span>Remember me</span>
+          </label>
+          <a href="#" class="auth-link" onclick="showForgot()">Forgot password?</a>
+        </div>
+
+        <button class="btn-primary btn-full" onclick="handleLogin()">
+          <span>Sign In</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <p class="auth-switch">
+          Don't have an account?
+          <a href="#" class="auth-link" onclick="showSignup()">Sign up free</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Signup -->
+    <div id="signup-panel" class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <div class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+          <span>TaskBuddy <strong>Pro</strong></span>
+        </div>
+        <h1 class="auth-title">Create account</h1>
+        <p class="auth-sub">Start your productivity journey</p>
+
+        <div class="form-group floating">
+          <input type="text" id="signup-fullname" placeholder=" " />
+          <label>Full Name</label>
+          <i class="fa-solid fa-user form-icon"></i>
+        </div>
+
+        <div class="form-group floating">
+          <input type="text" id="signup-username" placeholder=" " oninput="checkUsername(this)" />
+          <label>Username</label>
+          <i class="fa-solid fa-at form-icon"></i>
+          <span id="username-status" class="field-status"></span>
+        </div>
+
+        <div class="form-group floating">
+          <input type="email" id="signup-email" placeholder=" " />
+          <label>Email address</label>
+          <i class="fa-regular fa-envelope form-icon"></i>
+        </div>
+
+        <div class="form-group floating">
+          <input type="password" id="signup-password" placeholder=" " oninput="checkPasswordStrength(this)" />
+          <label>Password</label>
+          <i class="fa-solid fa-lock form-icon"></i>
+          <button type="button" class="pwd-toggle" onclick="togglePwd('signup-password',this)">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+
+        <div class="password-strength-bar">
+          <div id="strength-bar"></div>
+        </div>
+        <p id="strength-text" class="strength-text"></p>
+
+        <div class="form-group floating">
+          <input type="password" id="signup-confirm" placeholder=" " />
+          <label>Confirm Password</label>
+          <i class="fa-solid fa-shield-halved form-icon"></i>
+          <button type="button" class="pwd-toggle" onclick="togglePwd('signup-confirm',this)">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+
+        <button class="btn-primary btn-full" onclick="handleSignup()">
+          <span>Create Account</span>
+          <i class="fa-solid fa-rocket"></i>
+        </button>
+
+        <p class="auth-switch">
+          Already have an account?
+          <a href="#" class="auth-link" onclick="showLogin()">Sign in</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Forgot -->
+    <div id="forgot-panel" class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <div class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+          <span>TaskBuddy <strong>Pro</strong></span>
+        </div>
+
+        <h1 class="auth-title">Reset password</h1>
+        <p class="auth-sub">We'll send you a secure reset link</p>
+
+        <div class="form-group floating">
+          <input type="email" id="forgot-email" placeholder=" " />
+          <label>Email address</label>
+          <i class="fa-regular fa-envelope form-icon"></i>
+        </div>
+
+        <button class="btn-primary btn-full" onclick="handleForgot()">
+          <span>Send Reset Link</span>
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+
+        <p class="auth-switch">
+          <a href="#" class="auth-link" onclick="showLogin()">
+            <i class="fa-solid fa-arrow-left"></i> Back to login
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN APP ===================== -->
+  <div id="app" class="app hidden">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+        <span>TaskBuddy <strong>Pro</strong></span>
+        <button class="sidebar-close" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="sidebar-user-art">
+          <svg class="xp-ring" viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="34" class="xp-ring-track"></circle>
+            <circle cx="40" cy="40" r="34" class="xp-ring-fill" id="sidebar-xp-ring"></circle>
+          </svg>
+          <div class="user-avatar lg" id="sidebar-avatar">T</div>
+        </div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-name">username</div>
+          <div class="user-level-row">
+            <span class="level-pill"><i class="fa-solid fa-star"></i> <span id="sidebar-level">Level 1</span></span>
+            <span class="xp-mini" id="sidebar-xp-mini">0 / 100 XP</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="dashboard"><span class="nav-emoji">📊</span><i class="fa-solid fa-grid-2"></i><span>Dashboard</span></a>
+        <a href="#" class="nav-item" data-page="tasks"><span class="nav-emoji">✅</span><i class="fa-solid fa-list-check"></i><span>Tasks</span></a>
+        <a href="#" class="nav-item" data-page="calendar"><span class="nav-emoji">📅</span><i class="fa-regular fa-calendar"></i><span>Calendar</span></a>
+        <a href="#" class="nav-item" data-page="analytics"><span class="nav-emoji">📈</span><i class="fa-solid fa-chart-line"></i><span>Analytics</span></a>
+        <a href="#" class="nav-item" data-page="achievements"><span class="nav-emoji">🏅</span><i class="fa-solid fa-medal"></i><span>Achievements</span></a>
+        <a href="#" class="nav-item" data-page="profile"><span class="nav-emoji">👤</span><i class="fa-solid fa-user-circle"></i><span>Profile</span></a>
+        <a href="#" class="nav-item" data-page="settings"><span class="nav-emoji">⚙️</span><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-item logout-btn" onclick="requestLogout()">
+          <span class="nav-emoji">👋</span>
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-brand">
+            <div class="topbar-brand-dot"></div>
+            <span id="topbar-page-label">Dashboard</span>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div class="topbar-search" id="topbar-search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="text"
+              id="global-search"
+              placeholder="Search tasks, events, achievements, AI history…"
+              onfocus="openSearchDropdown()"
+              oninput="globalSearch(this.value)"
+            />
+            <button class="search-clear hidden" id="search-clear" onclick="clearSearch()">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="search-results" class="search-dropdown hidden"></div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="icon-btn" onclick="toggleDark()" data-tip="Toggle dark mode">
+            <i class="fa-solid fa-moon" id="dark-icon"></i>
+          </button>
+          <button class="icon-btn" data-tip="Streak">
+            <i class="fa-solid fa-fire"></i>
+            <span id="topbar-streak" class="icon-stat1">0</span>
+          </button>
+          <button class="icon-btn" data-tip="Coins">
+            <i class="fa-solid fa-coins"></i>
+            <span id="topbar-coins" class="icon-stat1">0</span>
+          <div class="avatar-sm" id="topbar-avatar" onclick="navigate('profile')">T</div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- DASHBOARD -->
+        <section id="page-dashboard" class="page active">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Dashboard</h2>
+              <p class="page-sub" id="dash-greeting">Good morning!</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn-outline" onclick="navigate('calendar')"><i class="fa-regular fa-calendar"></i> Calendar</button>
+              <button class="btn-primary" onclick="openTaskModal()"><i class="fa-solid fa-plus"></i> New Task</button>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="stats-grid">
+            <div class="stat-card" data-color="purple">
+              <div class="stat-icon"><i class="fa-solid fa-list-check"></i></div>
+              <div class="stat-body"><div class="stat-val" id="stat-total">0</div><div class="stat-label">Total Tasks</div></div>
+            </div>
+            <div class="stat-card" data-color="green">
+              <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+              <div class="stat-body"><div class="stat-val" id="stat-completed">0</div><div class="stat-label">Completed</div></div>
+            </div>
+            <div class="stat-card" data-color="orange">
+              <div class="stat-icon"><i class="fa-solid fa-bars-progress"></i></div>
+              <div class="stat-body"><div class="stat-val" id="stat-progress">0</div><div class="stat-label">In Progress</div></div>
+            </div>
+            <div class="stat-card" data-color="red">
+              <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+              <div class="stat-body"><div class="stat-val" id="stat-overdue">0</div><div class="stat-label">Overdue</div></div>
+            </div>
+            <div class="stat-card" data-color="blue">
+              <div class="stat-icon"><i class="fa-solid fa-gauge-high"></i></div>
+              <div class="stat-body"><div class="stat-val" id="stat-productivity">0%</div><div class="stat-label">Productivity</div></div>
+            </div>
+            <div class="stat-card" data-color="indigo">
+              <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+              <div class="stat-body"><div class="stat-val" id="stat-xp">0</div><div class="stat-label">XP Points</div></div>
+            </div>
+            <div class="stat-card" data-color="violet">
+              <div class="stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+              <div class="stat-body"><div class="stat-val" id="stat-level">1</div><div class="stat-label">Current Level</div></div>
+            </div>
+            <div class="stat-card" data-color="yellow">
+              <div class="stat-icon"><i class="fa-solid fa-coins"></i></div>
+              <div class="stat-body"><div class="stat-val" id="stat-coins">0</div><div class="stat-label">Coins</div></div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="dashboard-main">
+              <div class="xp-bar-card">
+                <div class="xp-bar-header">
+                  <span><i class="fa-solid fa-bolt-lightning"></i> Level <span id="xp-level">1</span></span>
+                  <span id="xp-text">0 / 100 XP</span>
+                </div>
+                <div class="xp-bar-track"><div class="xp-bar-fill" id="xp-bar-fill" style="width:0%"></div></div>
+                <p class="xp-next">Next level in <span id="xp-remaining">100</span> XP</p>
+              </div>
+
+              <div class="section-shell">
+                <div class="section-header">
+                  <h3>Recent Tasks</h3>
+                  <a href="#" class="see-all" onclick="navigate('tasks')">See all <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+                <div id="recent-tasks-list" class="task-list compact-list"></div>
+              </div>
+            </div>
+
+            <div class="dashboard-side">
+              <div class="glass-card quick-panel">
+                <div class="section-header">
+                  <h3>Today Focus</h3>
+                </div>
+                <div id="today-focus-list" class="simple-stack"></div>
+              </div>
+              <div class="glass-card quick-panel">
+                <div class="section-header">
+                  <h3>Upcoming Events</h3>
+                </div>
+                <div id="dashboard-events-list" class="simple-stack"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TASKS -->
+        <section id="page-tasks" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">My Tasks</h2>
+              <p class="page-sub">Manage status, recurrence, priorities, and drag order</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn-outline" onclick="clearTaskDateFilter()"><i class="fa-solid fa-filter-circle-xmark"></i> Clear Date Filter</button>
+              <button class="btn-primary" onclick="openTaskModal()"><i class="fa-solid fa-plus"></i> New Task</button>
+            </div>
+          </div>
+
+          <div class="tasks-layout">
+            <aside class="glass-card tasks-side-panel">
+              <div class="section-header">
+                <h3>Mini Calendar</h3>
+                <div class="mini-cal-controls">
+                  <button class="icon-btn small" onclick="miniCalPrev()"><i class="fa-solid fa-chevron-left"></i></button>
+                  <button class="icon-btn small" onclick="miniCalNext()"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+              </div>
+              <div class="mini-cal-title" id="mini-cal-title">June 2026</div>
+              <div id="mini-calendar" class="mini-calendar"></div>
+              <div class="mini-cal-selected" id="mini-cal-selected">Filtering: All dates</div>
+            </aside>
+
+            <div class="tasks-main">
+              <div class="glass-card task-controls-card">
+                <div class="task-controls">
+                  <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="task-search" placeholder="Search tasks…" oninput="filterTasks()" />
+                  </div>
+
+                  <div class="filter-tabs" id="filter-tabs">
+                    <button class="filter-tab active" data-filter="all">All</button>
+                    <button class="filter-tab" data-filter="pending">Pending</button>
+                    <button class="filter-tab" data-filter="in_progress">In Progress</button>
+                    <button class="filter-tab" data-filter="completed">Completed</button>
+                    <button class="filter-tab" data-filter="overdue">Overdue</button>
+                  </div>
+
+                  <div class="select-row">
+                    <div class="sort-select">
+                      <select id="priority-filter" onchange="filterTasks()">
+                        <option value="all">All Priorities</option>
+                        <option value="low">Low Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="high">High Priority</option>
+                        <option value="critical">Critical Priority</option>
+                      </select>
+                    </div>
+
+                    <div class="sort-select">
+                      <select id="sort-select" onchange="filterTasks()">
+                        <option value="manual">Manual Order</option>
+                        <option value="created">Date Created</option>
+                        <option value="deadline">Deadline</option>
+                        <option value="priority">Priority</option>
+                        <option value="status">Status</option>
+                        <option value="title">Title</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="tasks-list" class="task-list"></div>
+
+              <div id="tasks-empty" class="empty-state hidden">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <h3>No tasks found</h3>
+                <p>Create your first task to get started!</p>
+                <button class="btn-primary" onclick="openTaskModal()"><i class="fa-solid fa-plus"></i> Add Task</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CALENDAR -->
+        <section id="page-calendar" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Calendar</h2>
+              <p class="page-sub">Manage tasks and events in one unified schedule</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn-outline" onclick="openEventModal()"><i class="fa-solid fa-calendar-plus"></i> New Event</button>
+              <div class="cal-nav">
+                <button class="icon-btn" onclick="calPrev()"><i class="fa-solid fa-chevron-left"></i></button>
+                <span id="cal-title" class="cal-month-title">June 2026</span>
+                <button class="icon-btn" onclick="calNext()"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="calendar-layout">
+            <div class="calendar-main glass-card">
+              <div class="calendar-grid" id="calendar-grid"></div>
+            </div>
+
+            <aside class="calendar-agenda glass-card">
+              <div class="agenda-head">
+                <div>
+                  <h3 id="agenda-title">Selected Day</h3>
+                  <p id="agenda-sub">Choose a date</p>
+                </div>
+              </div>
+
+              <div class="agenda-block">
+                <div class="agenda-label">Tasks</div>
+                <div id="agenda-tasks" class="agenda-list"></div>
+              </div>
+
+              <div class="agenda-block">
+                <div class="agenda-label">Events</div>
+                <div id="agenda-events" class="agenda-list"></div>
+              </div>
+
+              <div id="agenda-empty" class="agenda-empty hidden">No events or tasks for this day.</div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section id="page-analytics" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Analytics</h2>
+              <p class="page-sub">Real metrics from your actual tasks and progress</p>
+            </div>
+            <div class="analytics-controls">
+              <div class="range-tabs" id="analytics-range-tabs">
+                <button class="range-tab active" data-range="weekly">Weekly</button>
+                <button class="range-tab" data-range="monthly">Monthly</button>
+                <button class="range-tab" data-range="yearly">Yearly</button>
+                <button class="range-tab" data-range="all">All Time</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-card"><h4>Daily Tasks Completed</h4><canvas id="chart-daily"></canvas></div>
+            <div class="chart-card"><h4>Status Breakdown</h4><canvas id="chart-status"></canvas></div>
+            <div class="chart-card"><h4>Weekly Productivity</h4><canvas id="chart-weekly"></canvas></div>
+            <div class="chart-card"><h4>Monthly XP Growth</h4><canvas id="chart-xp"></canvas></div>
+            <div class="chart-card"><h4>Category Distribution</h4><canvas id="chart-category"></canvas></div>
+            <div class="chart-card"><h4>Priority Breakdown</h4><canvas id="chart-priority"></canvas></div>
+          </div>
+        </section>
+
+        <!-- LEADERBOARD -->
+        <section id="page-leaderboard" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Leaderboard</h2>
+              <p class="page-sub">See how you rank against other TaskBuddy Pro users</p>
+            </div>
+          </div>
+          <div class="leaderboard-top3" id="leaderboard-top3"></div>
+          <div class="leaderboard-strip-wrap glass-card">
+            <div class="section-header"><h3>Full Rankings</h3></div>
+            <div class="leaderboard-strips" id="leaderboard-strips"></div>
+          </div>
+        </section>
+
+        <!-- ACHIEVEMENTS -->
+        <section id="page-achievements" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Achievements</h2>
+              <p class="page-sub">25 unlockables across five rarity tiers</p>
+            </div>
+            <div class="header-actions">
+              <div class="sort-select">
+                <select id="achievement-tier-filter" onchange="renderAchievementsPage()">
+                  <option value="all">All Tiers</option>
+                  <option value="Common">Common</option>
+                  <option value="Uncommon">Uncommon</option>
+                  <option value="Rare">Rare</option>
+                  <option value="Legendary">Legendary</option>
+                  <option value="Mythic">Mythic</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="achievement-tier-legend">
+            <span class="tier-chip common">Common</span>
+            <span class="tier-chip uncommon">Uncommon</span>
+            <span class="tier-chip rare">Rare</span>
+            <span class="tier-chip legendary">Legendary</span>
+            <span class="tier-chip mythic">Mythic</span>
+          </div>
+
+          <div class="achievements-grid" id="achievements-grid"></div>
+        </section>
+
+        <!-- AI -->
+        <section id="page-ai" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">TaskBuddy AI 2.0</h2>
+              <p class="page-sub">Ask natural questions about your real productivity data</p>
+            </div>
+          </div>
+
+          <div class="ai-layout">
+            <div class="ai-sidebar">
+              <div class="ai-avatar-wrap">
+                <div class="ai-avatar"><i class="fa-solid fa-robot"></i></div>
+                <div class="ai-pulse"></div>
+              </div>
+              <h3 class="ai-name">TaskBuddy AI</h3>
+              <p class="ai-tagline">Context-aware, data-driven, and personalized</p>
+
+              <div class="ai-suggestions">
+                <p class="suggestions-label">Try asking</p>
+                <button class="suggestion-chip" onclick="sendAIPrompt('How productive was I this week?')">How productive was I this week?</button>
+                <button class="suggestion-chip" onclick="sendAIPrompt('Show overdue tasks')">Show overdue tasks</button>
+                <button class="suggestion-chip" onclick="sendAIPrompt('What achievement am I close to?')">What achievement am I close to?</button>
+                <button class="suggestion-chip" onclick="sendAIPrompt('How much XP do I need for Level 10?')">How much XP do I need for Level 10?</button>
+                <button class="suggestion-chip" onclick="sendAIPrompt('Which task should I focus on next?')">Which task should I focus on next?</button>
+                <button class="suggestion-chip" onclick="sendAIPrompt('Give me a study plan for today')">Give me a study plan for today</button>
+              </div>
+            </div>
+
+            <div class="ai-chat">
+              <div class="chat-messages" id="chat-messages"></div>
+              <div class="chat-input-row">
+                <input type="text" id="chat-input" placeholder="Ask anything about your tasks, XP, level, streak, achievements…" onkeydown="if(event.key==='Enter') sendChat('page')" />
+                <button class="btn-primary chat-send" onclick="sendChat('page')"><i class="fa-solid fa-paper-plane"></i></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section id="page-profile" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Profile</h2>
+              <p class="page-sub">Your productivity identity, rank, theme, and activity</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn-outline" onclick="openAvatarModal()"><i class="fa-solid fa-face-smile"></i> Avatar</button>
+              <button class="btn-primary" onclick="openEditProfile()"><i class="fa-solid fa-pen"></i> Edit Profile</button>
+            </div>
+          </div>
+
+          <div class="profile-hero glass-card">
+            <div class="profile-banner" id="profile-banner"></div>
+            <div class="profile-hero-body">
+              <div class="profile-avatar-wrap">
+                <div class="profile-avatar" id="profile-avatar">T</div>
+                <button class="avatar-edit-btn" onclick="openAvatarModal()"><i class="fa-solid fa-pen"></i></button>
+              </div>
+              <div class="profile-main-info">
+                <h2 id="profile-name">User</h2>
+                <p id="profile-username" class="profile-uname">@username</p>
+                <p id="profile-email" class="profile-email">email@example.com</p>
+
+                <div class="profile-badges">
+                  <span class="badge badge-level"><i class="fa-solid fa-layer-group"></i> Level <span id="profile-level">1</span></span>
+                  <span class="badge badge-xp"><i class="fa-solid fa-star"></i> <span id="profile-xp">0</span> XP</span>
+                  <span class="badge badge-coins"><i class="fa-solid fa-coins"></i> <span id="profile-coins">0</span></span>
+                  <span class="badge badge-rank"><i class="fa-solid fa-ranking-star"></i> <span id="profile-rank">#—</span></span>
+                </div>
+
+                <div class="profile-join">Member since <span id="profile-join">—</span></div>
+              </div>
+
+              <div class="profile-theme-picker">
+                <div class="theme-picker-label">Theme</div>
+                <div class="theme-swatches">
+                  <button class="theme-swatch amethyst" onclick="setAccentTheme('amethyst')" data-tip="Amethyst"></button>
+                  <button class="theme-swatch indigo" onclick="setAccentTheme('indigo')" data-tip="Indigo"></button>
+                  <button class="theme-swatch rose" onclick="setAccentTheme('rose')" data-tip="Rose"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-layout">
+            <div class="profile-stats-col">
+              <div class="profile-stat-row">
+                <div class="p-stat"><i class="fa-solid fa-fire"></i><div class="p-val" id="profile-streak">0</div><div class="p-lbl">Best Streak</div></div>
+                <div class="p-stat"><i class="fa-solid fa-circle-check"></i><div class="p-val" id="profile-tasks-done">0</div><div class="p-lbl">Tasks Done</div></div>
+                <div class="p-stat"><i class="fa-solid fa-medal"></i><div class="p-val" id="profile-achievements-count">0</div><div class="p-lbl">Achievements</div></div>
+              </div>
+
+              <div class="glass-card">
+                <div class="section-header"><h3>Achievement Showcase</h3></div>
+                <div id="profile-achievements" class="mini-achievements"></div>
+              </div>
+            </div>
+
+            <div class="profile-side-col">
+              <div class="glass-card">
+                <div class="section-header"><h3>XP History</h3></div>
+                <div id="xp-history-bars" class="xp-history-bars"></div>
+              </div>
+
+              <div class="glass-card">
+                <div class="section-header"><h3>Recent Activity</h3></div>
+                <div id="profile-activity" class="activity-timeline"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="page-settings" class="page">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Settings</h2>
+              <p class="page-sub">Customize sound, privacy, themes, animations, and exports</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="settings-card">
+              <h3><i class="fa-solid fa-palette"></i> Appearance</h3>
+              <div class="setting-row">
+                <div><div class="setting-label">Dark Mode</div><div class="setting-desc">Toggle dark/light theme</div></div>
+                <label class="toggle"><input type="checkbox" id="setting-dark" onchange="toggleDark()" /><span class="toggle-slider"></span></label>
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Accent Theme</div><div class="setting-desc">Choose your premium color accent</div></div>
+                <div class="inline-swatches">
+                  <button class="theme-swatch amethyst" onclick="setAccentTheme('amethyst')"></button>
+                  <button class="theme-swatch indigo" onclick="setAccentTheme('indigo')"></button>
+                  <button class="theme-swatch rose" onclick="setAccentTheme('rose')"></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3><i class="fa-solid fa-bell"></i> Notifications</h3>
+              <div class="setting-row">
+                <div><div class="setting-label">Achievement Alerts</div><div class="setting-desc">Show achievement popups</div></div>
+                <label class="toggle"><input type="checkbox" id="setting-achievements" checked onchange="saveSettings()" /><span class="toggle-slider"></span></label>
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Task Reminders</div><div class="setting-desc">Deadline reminder prompts</div></div>
+                <label class="toggle"><input type="checkbox" id="setting-reminders" checked onchange="saveSettings()" /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3><i class="fa-solid fa-volume-high"></i> Sound & Motion</h3>
+              <div class="setting-row">
+                <div><div class="setting-label">Sound Effects</div><div class="setting-desc">Play sounds on important actions</div></div>
+                <label class="toggle"><input type="checkbox" id="setting-sound" checked onchange="saveSettings()" /><span class="toggle-slider"></span></label>
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Animations</div><div class="setting-desc">Enable premium motion and effects</div></div>
+                <label class="toggle"><input type="checkbox" id="setting-animations" checked onchange="saveSettings()" /><span class="toggle-slider"></span></label>
+              </div>
+              <div class="setting-row slider-row">
+                <div>
+                  <div class="setting-label">Sound Volume</div>
+                  <div class="setting-desc">Set effect volume</div>
+                </div>
+                <input type="range" min="0" max="100" value="70" id="setting-volume" onchange="saveSettings()" />
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3><i class="fa-solid fa-user-shield"></i> Privacy</h3>
+              <div class="setting-row">
+                <div><div class="setting-label">Show me on leaderboard</div><div class="setting-desc">Keep profile visible in rankings</div></div>
+                <label class="toggle"><input type="checkbox" id="setting-public-profile" checked onchange="saveSettings()" /><span class="toggle-slider"></span></label>
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Save AI history</div><div class="setting-desc">Persist assistant conversation history</div></div>
+                <label class="toggle"><input type="checkbox" id="setting-save-ai" checked onchange="saveSettings()" /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3><i class="fa-solid fa-download"></i> Export</h3>
+              <div class="setting-row">
+                <div><div class="setting-label">Export as JSON</div><div class="setting-desc">Download all task and event data</div></div>
+                <button class="btn-outline btn-sm" onclick="exportTasks('json')"><i class="fa-solid fa-file-code"></i> Export JSON</button>
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Export as CSV</div><div class="setting-desc">Open in spreadsheet apps</div></div>
+                <button class="btn-outline btn-sm" onclick="exportTasks('csv')"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+              </div>
+            </div>
+
+            <div class="settings-card danger-card">
+              <h3><i class="fa-solid fa-triangle-exclamation"></i> Danger Zone</h3>
+              <div class="setting-row">
+                <div><div class="setting-label">Clear AI History</div><div class="setting-desc">Delete saved assistant conversation history</div></div>
+                <button class="btn-outline btn-sm" onclick="requestClearAIHistory()"><i class="fa-solid fa-eraser"></i> Clear</button>
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Reset Preferences</div><div class="setting-desc">Restore theme, sound, privacy and UI settings</div></div>
+                <button class="btn-outline btn-sm" onclick="requestResetPreferences()"><i class="fa-solid fa-rotate-left"></i> Reset Prefs</button>
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Reset Progress</div><div class="setting-desc">Wipe tasks, XP, coins and achievements</div></div>
+                <button class="btn-danger btn-sm" onclick="requestReset()"><i class="fa-solid fa-trash"></i> Reset</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+  </div>
+
+  <!-- Floating AI -->
+  <div id="floating-ai-wrap" class="floating-ai-wrap hidden">
+    <button id="floating-ai-btn" class="floating-ai-btn" data-tip="TaskBuddy AI">
+      <i class="fa-solid fa-robot"></i>
+      <span id="floating-ai-badge" class="floating-ai-badge">1</span>
+    </button>
+
+    <div id="floating-ai-panel" class="floating-ai-panel hidden">
+      <div class="floating-ai-head" id="floating-ai-handle">
+        <div class="floating-ai-title">
+          <div class="floating-ai-mini-avatar"><i class="fa-solid fa-robot"></i></div>
+          <div>
+            <strong>TaskBuddy AI</strong>
+            <span>Drag me anywhere</span>
+          </div>
+        </div>
+        <div class="floating-ai-actions">
+          <button class="icon-btn small" onclick="minimizeFloatingAI()" data-tip="Minimize"><i class="fa-solid fa-window-minimize"></i></button>
+          <button class="icon-btn small" onclick="toggleFloatingAI(false)" data-tip="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div class="chat-messages compact" id="floating-chat-messages"></div>
+      <div class="chat-input-row compact">
+        <input type="text" id="floating-chat-input" placeholder="Ask TaskBuddy AI…" onkeydown="if(event.key==='Enter') sendChat('floating')" />
+        <button class="btn-primary chat-send" onclick="sendChat('floating')"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODALS ===================== -->
+  <!-- Task Modal -->
+  <div id="task-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="task-modal-title">New Task</h3>
+        <button class="modal-close" onclick="closeTaskModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="task-id" />
+
+        <div class="form-group">
+          <label>Title <span class="req">*</span></label>
+          <input type="text" id="task-title" placeholder="What do you need to do?" />
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="task-desc" placeholder="Add details…" rows="3"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="task-category">
+              <option value="Work">💼 Work</option>
+              <option value="Study">📚 Study</option>
+              <option value="Personal">🏠 Personal</option>
+              <option value="Fitness">💪 Fitness</option>
+              <option value="Finance">💰 Finance</option>
+              <option value="Coding">💻 Coding</option>
+              <option value="Shopping">🛒 Shopping</option>
+              <option value="Health">❤️ Health</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="task-priority">
+              <option value="low">🟢 Low</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="high">🟠 High</option>
+              <option value="critical">🔴 Critical</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Status</label>
+            <select id="task-status">
+              <option value="pending">Pending</option>
+              <option value="in_progress">In Progress</option>
+              <option value="completed">Completed</option>
+              <option value="overdue">Overdue</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Recurrence</label>
+            <select id="task-recurrence">
+              <option value="none">No recurrence</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" id="task-deadline" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeTaskModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveTask()">
+          <i class="fa-solid fa-floppy-disk"></i> Save Task
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event Modal -->
+  <div id="event-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="event-modal-title">New Event</h3>
+        <button class="modal-close" onclick="closeEventModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="event-id" />
+
+        <div class="form-group">
+          <label>Event Name <span class="req">*</span></label>
+          <input type="text" id="event-name" placeholder="Team sync, study block, doctor appointment..." />
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="event-desc" rows="3" placeholder="Optional event details..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="event-date" />
+          </div>
+
+          <div class="form-group">
+            <label>Category</label>
+            <select id="event-category">
+              <option value="Meeting">📅 Meeting</option>
+              <option value="Study">📚 Study</option>
+              <option value="Personal">🏠 Personal</option>
+              <option value="Health">❤️ Health</option>
+              <option value="Work">💼 Work</option>
+              <option value="Focus">🎯 Focus</option>
+              <option value="Reminder">⏰ Reminder</option>
+              <option value="Other">✨ Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Color</label>
+          <div class="event-color-row" id="event-color-row">
+            <button type="button" class="event-color active" data-color="#7C3AED" style="--sw:#7C3AED" onclick="selectEventColor('#7C3AED', this)"></button>
+            <button type="button" class="event-color" data-color="#4F46E5" style="--sw:#4F46E5" onclick="selectEventColor('#4F46E5', this)"></button>
+            <button type="button" class="event-color" data-color="#06B6D4" style="--sw:#06B6D4" onclick="selectEventColor('#06B6D4', this)"></button>
+            <button type="button" class="event-color" data-color="#10B981" style="--sw:#10B981" onclick="selectEventColor('#10B981', this)"></button>
+            <button type="button" class="event-color" data-color="#F59E0B" style="--sw:#F59E0B" onclick="selectEventColor('#F59E0B', this)"></button>
+            <button type="button" class="event-color" data-color="#EF4444" style="--sw:#EF4444" onclick="selectEventColor('#EF4444', this)"></button>
+            <button type="button" class="event-color" data-color="#EC4899" style="--sw:#EC4899" onclick="selectEventColor('#EC4899', this)"></button>
+          </div>
+          <input type="hidden" id="event-color" value="#7C3AED" />
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeEventModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveEvent()">
+          <i class="fa-solid fa-calendar-check"></i> Save Event
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Achievement Unlock Modal -->
+  <div id="achievement-modal" class="modal-overlay hidden">
+    <div class="modal achievement-modal">
+      <div class="achievement-fireworks" id="achievement-fireworks"></div>
+      <div class="achievement-tier-badge" id="ach-modal-tier">Rare</div>
+      <div class="achievement-icon-big" id="ach-modal-icon">🏆</div>
+      <h2 class="ach-modal-title">Achievement Unlocked!</h2>
+      <h3 id="ach-modal-name">First Task</h3>
+      <p id="ach-modal-desc">You completed your first task!</p>
+      <div class="achievement-modal-reward">
+        <span><i class="fa-solid fa-coins"></i> +50 Coins</span>
+      </div>
+      <button class="btn-primary" onclick="closeAchievementModal()">Awesome! 🎉</button>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div id="edit-profile-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Profile</h3>
+        <button class="modal-close" onclick="closeEditProfile()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="edit-fullname" />
+        </div>
+
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="edit-username" />
+        </div>
+
+        <div class="form-group">
+          <label>Profile Banner</label>
+          <div class="banner-options" id="banner-options">
+            <button type="button" class="banner-swatch active" data-banner="banner-amethyst" onclick="selectBanner('banner-amethyst', this)"></button>
+            <button type="button" class="banner-swatch indigo" data-banner="banner-indigo" onclick="selectBanner('banner-indigo', this)"></button>
+            <button type="button" class="banner-swatch rose" data-banner="banner-rose" onclick="selectBanner('banner-rose', this)"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeEditProfile()">Cancel</button>
+        <button class="btn-primary" onclick="saveProfile()"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Avatar Modal -->
+  <div id="avatar-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Choose Avatar</h3>
+        <button class="modal-close" onclick="closeAvatarModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="avatar-preview-wrap">
+          <div class="profile-avatar xl" id="avatar-preview">T</div>
+          <p class="avatar-preview-sub">Preview</p>
+        </div>
+
+        <div class="form-group">
+          <label>Avatar Style</label>
+          <div class="avatar-grid" id="avatar-grid">
+            <button type="button" class="avatar-option active" data-avatar="T" onclick="selectAvatar('T', this)">T</button>
+            <button type="button" class="avatar-option" data-avatar="Z" onclick="selectAvatar('Z', this)">Z</button>
+            <button type="button" class="avatar-option" data-avatar="🚀" onclick="selectAvatar('🚀', this)">🚀</button>
+            <button type="button" class="avatar-option" data-avatar="⚡" onclick="selectAvatar('⚡', this)">⚡</button>
+            <button type="button" class="avatar-option" data-avatar="🧠" onclick="selectAvatar('🧠', this)">🧠</button>
+            <button type="button" class="avatar-option" data-avatar="🔥" onclick="selectAvatar('🔥', this)">🔥</button>
+            <button type="button" class="avatar-option" data-avatar="🎯" onclick="selectAvatar('🎯', this)">🎯</button>
+            <button type="button" class="avatar-option" data-avatar="👑" onclick="selectAvatar('👑', this)">👑</button>
+            <button type="button" class="avatar-option" data-avatar="💎" onclick="selectAvatar('💎', this)">💎</button>
+          </div>
+          <input type="hidden" id="selected-avatar" value="T" />
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeAvatarModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveAvatar()"><i class="fa-solid fa-check"></i> Save Avatar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Welcome / Onboarding Modal -->
+  <div id="welcome-modal" class="modal-overlay hidden">
+    <div class="modal welcome-modal">
+      <div class="welcome-spark"></div>
+      <div class="welcome-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+      <h2 class="welcome-title">Welcome to TaskBuddy Pro</h2>
+      <p class="welcome-sub" id="welcome-username-line">Let's level up your productivity.</p>
+
+      <div class="onboarding-steps">
+        <div class="onboarding-step">
+          <div class="onboarding-step-icon">✅</div>
+          <div>
+            <h4>Manage Tasks</h4>
+            <p>Create, drag, filter, prioritize, and complete tasks with status tracking.</p>
+          </div>
+        </div>
+
+        <div class="onboarding-step">
+          <div class="onboarding-step-icon">⚡</div>
+          <div>
+            <h4>Earn XP & Coins</h4>
+            <p>Every completed task boosts your level and unlocks more progress.</p>
+          </div>
+        </div>
+
+        <div class="onboarding-step">
+          <div class="onboarding-step-icon">🏅</div>
+          <div>
+            <h4>Unlock Achievements</h4>
+            <p>Hit milestones, maintain streaks, and collect premium tier badges.</p>
+          </div>
+        </div>
+
+        <div class="onboarding-step">
+          <div class="onboarding-step-icon">🤖</div>
+          <div>
+            <h4>Use TaskBuddy AI</h4>
+            <p>Ask natural questions about your real tasks, XP, rank, and productivity.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer centered">
+        <button class="btn-primary" onclick="closeWelcomeModal()">
+          <i class="fa-solid fa-rocket"></i> Let's Go
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Premium Confirmation Modal -->
+  <div id="confirm-modal" class="modal-overlay hidden">
+    <div class="modal confirm-modal">
+      <div class="confirm-icon" id="confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 id="confirm-title">Are you sure?</h3>
+      <p id="confirm-desc">This action cannot be undone.</p>
+
+      <div class="modal-footer centered">
+        <button class="btn-outline" onclick="closeConfirmModal()">Cancel</button>
+        <button class="btn-danger" id="confirm-action-btn" onclick="runConfirmAction()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reward / FX layers -->
+  <div id="screen-flash" class="screen-flash"></div>
+  <div id="reward-fly-layer" class="reward-fly-layer" aria-hidden="true"></div>
+  <div id="xp-burst-layer" class="xp-burst-layer" aria-hidden="true"></div>
+
+  <!-- Toast container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+</body>
+</html>
